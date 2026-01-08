@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEDEX - Worldwide Delivery Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --fedex-purple: #4D148C;
+            --fedex-orange: #FF6600;
+            --fedex-blue: #0066CC;
+            --fedex-light: #F5F5F5;
+            --fedex-dark: #1A1A1A;
+            --fedex-green: #00B140;
+            --fedex-red: #D90429;
+            --fedex-yellow: #FFD700;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--fedex-dark) 0%, #000 100%);
+            box-shadow: 0 2px 25px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .main-header {
+            padding: 15px 0;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--fedex-purple), var(--fedex-orange));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            letter-spacing: -1px;
+        }
+        
+        .logo-icon span {
+            color: var(--fedex-orange);
+        }
+        
+        .logo-text {
+            font-size: 14px;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .main-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        .main-nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+        
+        .main-nav ul li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--fedex-orange);
+        }
+        
+        .main-nav ul li a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--fedex-orange);
+            border-bottom: 2px solid var(--fedex-orange);
+        }
+        
+        .admin-indicator {
+            background: var(--fedex-orange);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .admin-indicator.active {
+            display: inline-block;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid transparent;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--fedex-purple), #6a1b9a);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(77, 20, 140, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border-color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: white;
+            color: var(--fedex-purple);
+        }
+        
+        .btn-orange {
+            background: linear-gradient(45deg, var(--fedex-orange), #ff8533);
+            color: white;
+            border: none;
+        }
+        
+        .btn-orange:hover {
+            background: linear-gradient(45deg, #e55a00, #ff6600);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.3);
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1562887189-e5d078343de4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 120px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(77, 20, 140, 0.2), rgba(255, 102, 0, 0.2));
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-content h2 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .hero-content p {
+            font-size: 22px;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+        
+        /* Pages Section */
+        .page-section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-title h2 {
+            font-size: 42px;
+            color: var(--fedex-purple);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--fedex-orange);
+            border-radius: 2px;
+        }
+        
+        .section-title p {
+            color: #666;
+            font-size: 18px;
+            max-width: 700px;
+            margin: 20px auto 0;
+        }
+        
+        /* Tracking Section */
+        .tracking-section {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .tracking-box {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .tracking-input-group {
+            display: flex;
+            margin-bottom: 40px;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tracking-input {
+            flex: 1;
+            padding: 20px 30px;
+            border: none;
+            font-size: 18px;
+            background: white;
+        }
+        
+        .tracking-input:focus {
+            outline: none;
+        }
+        
+        .tracking-btn {
+            background: linear-gradient(45deg, var(--fedex-orange), #ff8533);
+            color: white;
+            border: none;
+            padding: 0 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .tracking-btn:hover {
+            background: linear-gradient(45deg, #e55a00, #ff6600);
+        }
+        
+        /* Tracking Result Display */
+        .tracking-result {
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tracking-result.active {
+            display: block;
+        }
+        
+        .tracking-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tracking-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .status-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .status-details h3 {
+            font-size: 28px;
+            color: var(--fedex-dark);
+            margin-bottom: 5px;
+        }
+        
+        .status-details p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        /* Live Tracking Map */
+        .live-tracking-container {
+            margin: 40px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 3px solid var(--fedex-purple);
+        }
+        
+        .map-header {
+            background: linear-gradient(135deg, var(--fedex-purple), #6a1b9a);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .map-header h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+        }
+        
+        .map-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .map-control-btn {
+            background: white;
+            color: var(--fedex-purple);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .map-control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        #liveTrackingMap {
+            width: 100%;
+            height: 500px;
+        }
+        
+        /* Package Details */
+        .package-details {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .detail-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--fedex-purple);
+            transition: all 0.3s;
+        }
+        
+        .detail-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .detail-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--fedex-dark);
+        }
+        
+        /* Journey Timeline */
+        .journey-timeline {
+            margin: 40px 0;
+            position: relative;
+            padding: 30px 0;
+        }
+        
+        .timeline-track {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--fedex-purple), var(--fedex-orange));
+            border-radius: 2px;
+        }
+        
+        .timeline-step {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+            align-items: flex-start;
+        }
+        
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-marker {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #666;
+            margin-right: 25px;
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        
+        .step-marker.completed {
+            border-color: var(--fedex-green);
+            background: var(--fedex-green);
+            color: white;
+        }
+        
+        .step-marker.active {
+            border-color: var(--fedex-orange);
+            background: var(--fedex-orange);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        
+        .step-marker.pending {
+            border-color: #e0e0e0;
+            background: white;
+            color: #666;
+        }
+        
+        .step-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .step-content:hover {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .step-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--fedex-dark);
+            margin-bottom: 8px;
+        }
+        
+        .step-time {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .step-location {
+            color: var(--fedex-blue);
+            font-weight: 500;
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            padding: 80px 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--fedex-purple), #6a1b9a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 0 auto 20px;
+        }
+        
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--fedex-purple);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        /* Admin Form */
+        .admin-form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            margin-top: 40px;
+        }
+        
+        /* Generated Tracking Code */
+        .generated-code-container {
+            display: none;
+            margin-top: 40px;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .generated-code-container.active {
+            display: block;
+        }
+        
+        .tracking-code-display {
+            background: linear-gradient(135deg, var(--fedex-purple) 0%, #6a1b9a 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(77, 20, 140, 0.3);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tracking-code-display:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: moveGrid 20s linear infinite;
+            z-index: 1;
+        }
+        
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+        
+        .tracking-code-display > * {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tracking-code-display h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .tracking-number {
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            border: 2px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .code-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        /* Login Modal */
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .login-modal.active {
+            display: flex;
+        }
+        
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            transform: translateY(0);
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .login-box h2 {
+            color: var(--fedex-purple);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--fedex-purple), #6a1b9a);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(77, 20, 140, 0.3);
+        }
+        
+        .login-message {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--fedex-dark);
+            color: white;
+            padding: 60px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 25px;
+            color: white;
+            font-size: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--fedex-orange);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 15px;
+        }
+        
+        .footer-column ul li a {
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-column ul li a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            padding: 20px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(45deg, var(--fedex-green), #00d154);
+        }
+        
+        .notification.error {
+            background: linear-gradient(45deg, var(--fedex-red), #ff073a);
+        }
+        
+        .notification.info {
+            background: linear-gradient(45deg, var(--fedex-blue), #0088ff);
+        }
+        
+        /* Page Navigation */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Services Page */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--fedex-purple), #6a1b9a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            margin: 0 auto 25px;
+        }
+        
+        .service-card h3 {
+            color: var(--fedex-purple);
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .service-card p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        /* Contact Page */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+        
+        .contact-info {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .contact-form {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .main-nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .hero-content h2 {
+                font-size: 42px;
+            }
+            
+            .hero-content p {
+                font-size: 20px;
+            }
+            
+            .tracking-input-group {
+                flex-direction: column;
+                border-radius: 15px;
+            }
+            
+            .tracking-input {
+                border-radius: 15px 15px 0 0;
+            }
+            
+            .tracking-btn {
+                border-radius: 0 0 15px 15px;
+                padding: 20px;
+            }
+            
+            .tracking-number {
+                font-size: 32px;
+                letter-spacing: 2px;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-step {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .step-marker {
+                align-self: flex-start;
+            }
+            
+            .timeline-track {
+                left: 30px;
+                height: 100%;
+            }
+            
+            .tracking-number {
+                font-size: 24px;
+                padding: 15px;
+            }
+            
+            .code-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero-content h2 {
+                font-size: 32px;
+            }
+            
+            .section-title h2 {
+                font-size: 32px;
+            }
+            
+            .tracking-box {
+                padding: 30px 20px;
+            }
+            
+            .tracking-number {
+                font-size: 20px;
+                padding: 10px;
+            }
+            
+            .code-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes movePackage {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(3px, -3px) rotate(5deg); }
+            50% { transform: translate(0, -5px) rotate(0deg); }
+            75% { transform: translate(-3px, -3px) rotate(-5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* Restricted Access */
+        .restricted-access {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 40px auto;
+            max-width: 800px;
+        }
+
+        .restricted-access .icon {
+            font-size: 80px;
+            color: var(--fedex-orange);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="#home" class="logo" onclick="showPage('home')">
+                    <div class="logo-icon">FED<span>EX</span></div>
+                    <div class="logo-text">Worldwide Delivery Solutions</div>
+                </a>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="#home" onclick="showPage('home')" class="active"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="#track" onclick="showPage('track')"><i class="fas fa-search"></i> Track Package</a></li>
+                        <li><a href="#admin" id="adminNavLink" style="display: none;" onclick="showPage('admin')">
+                            <i class="fas fa-cog"></i> Admin Panel
+                            <span class="admin-indicator" id="adminIndicator">ADMIN</span>
+                        </a></li>
+                    </ul>
+                </nav>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Admin Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pages Content -->
+    <div id="pages-container">
+        <!-- Home Page -->
+        <section class="page active" id="home-page">
+            <div class="hero" id="home">
+                <div class="container">
+                    <div class="hero-content">
+                        <h2>Global Shipping & Tracking Solutions</h2>
+                        <p>Ship to over 220 countries worldwide with real-time tracking, secure delivery, and premium logistics services.</p>
+                        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 40px; flex-wrap: wrap;">
+                            <a href="#track" class="btn btn-orange" onclick="showPage('track')">
+                                <i class="fas fa-search-location"></i> Track Package Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <section class="page-section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>Our Global Network</h2>
+                        <p>With operations in every corner of the world, we deliver your packages safely and on time</p>
+                    </div>
+                    
+                    <div class="services-grid">
+                        <div class="service-card">
+                            <div class="service-icon">
+                                <i class="fas fa-globe-americas"></i>
+                            </div>
+                            <h3>Worldwide Coverage</h3>
+                            <p>Ship to over 220 countries and territories with reliable delivery networks</p>
+                        </div>
+                        
+                        <div class="service-card">
+                            <div class="service-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3>Express Delivery</h3>
+                            <p>Next day, 2-day, and priority shipping options available globally</p>
+                        </div>
+                        
+                        <div class="service-card">
+                            <div class="service-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h3>Secure Shipping</h3>
+                            <p>Advanced tracking and security measures for all shipments</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Track Package Page -->
+        <section class="page" id="track-page">
+            <section class="tracking-section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>Track Your Shipment</h2>
+                        <p>Enter your tracking number to view real-time location and journey details</p>
+                    </div>
+                    <div class="tracking-box">
+                        <div class="tracking-input-group">
+                            <input type="text" class="tracking-input" id="trackingInput" 
+                                   placeholder="Enter your tracking number (e.g., FED123456789)" 
+                                   value="FED123456789">
+                            <button class="tracking-btn" id="trackBtn">
+                                <i class="fas fa-search"></i> Track Package
+                            </button>
+                        </div>
+                        
+                        <div class="tracking-result" id="trackingResult">
+                            <!-- Tracking results will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Admin Panel -->
+        <section class="page admin-panel" id="admin-page">
+            <div class="container">
+                <div class="admin-header">
+                    <div>
+                        <h2><i class="fas fa-cogs"></i> FEDEX Admin Control Panel</h2>
+                        <p style="color: #666; margin-top: 10px;">Generate tracking codes and manage shipments</p>
+                    </div>
+                    <button class="btn btn-orange" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-value" id="totalShipments">0</div>
+                        <div class="stat-label">Total Shipments</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <div class="stat-value" id="activeShipments">0</div>
+                        <div class="stat-label">In Transit</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-value" id="deliveredShipments">0</div>
+                        <div class="stat-label">Delivered Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-globe-americas"></i>
+                        </div>
+                        <div class="stat-value" id="countriesCovered">0</div>
+                        <div class="stat-label">Countries Covered</div>
+                    </div>
+                </div>
+                
+                <div class="section-title">
+                    <h2>Generate New Tracking Code</h2>
+                    <p>Create shipment and generate tracking number (Admin Only)</p>
+                </div>
+                
+                <div class="admin-form-container">
+                    <form id="adminGenerateForm">
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminSenderName"><i class="fas fa-user"></i> Sender Name *</label>
+                                <input type="text" id="adminSenderName" class="form-control" 
+                                       placeholder="Enter sender's full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminSenderEmail"><i class="fas fa-envelope"></i> Sender Email *</label>
+                                <input type="email" id="adminSenderEmail" class="form-control" 
+                                       placeholder="sender@example.com" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminReceiverName"><i class="fas fa-user-tag"></i> Receiver Name *</label>
+                                <input type="text" id="adminReceiverName" class="form-control" 
+                                       placeholder="Enter receiver's full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminReceiverEmail"><i class="fas fa-envelope"></i> Receiver Email *</label>
+                                <input type="email" id="adminReceiverEmail" class="form-control" 
+                                       placeholder="receiver@example.com" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminOriginCountry"><i class="fas fa-map-marker-alt"></i> Origin Country *</label>
+                                <select id="adminOriginCountry" class="form-control select" required onchange="loadAdminCities('Origin')">
+                                    <option value="">Select Origin Country</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminOriginCity"><i class="fas fa-city"></i> Origin City *</label>
+                                <select id="adminOriginCity" class="form-control select" required disabled>
+                                    <option value="">Select Origin City</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminDestCountry"><i class="fas fa-map-marker"></i> Destination Country *</label>
+                                <select id="adminDestCountry" class="form-control select" required onchange="loadAdminCities('Dest')">
+                                    <option value="">Select Destination Country</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminDestCity"><i class="fas fa-city"></i> Destination City *</label>
+                                <select id="adminDestCity" class="form-control select" required disabled>
+                                    <option value="">Select Destination City</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminPackageType"><i class="fas fa-box"></i> Package Type *</label>
+                                <select id="adminPackageType" class="form-control select" required>
+                                    <option value="document">Document</option>
+                                    <option value="parcel">Parcel (1-10kg)</option>
+                                    <option value="express">Express Delivery</option>
+                                    <option value="freight">Freight (10+ kg)</option>
+                                    <option value="temperature">Temperature Controlled</option>
+                                    <option value="valuable">High Value Item</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminPackageWeight"><i class="fas fa-weight-hanging"></i> Weight (kg) *</label>
+                                <input type="number" id="adminPackageWeight" class="form-control" 
+                                       min="0.1" step="0.1" value="1" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label for="adminPackageValue"><i class="fas fa-tag"></i> Package Value ($)</label>
+                                <input type="number" id="adminPackageValue" class="form-control" 
+                                       min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminDeliverySpeed"><i class="fas fa-shipping-fast"></i> Delivery Speed *</label>
+                                <select id="adminDeliverySpeed" class="form-control select" required>
+                                    <option value="standard">Standard (5-7 days)</option>
+                                    <option value="express">Express (3-5 days)</option>
+                                    <option value="priority">Priority (1-3 days)</option>
+                                    <option value="sameDay">Same Day (Local)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adminSpecialInstructions"><i class="fas fa-sticky-note"></i> Special Instructions</label>
+                            <textarea id="adminSpecialInstructions" class="form-control" 
+                                      rows="3" placeholder="Any special handling instructions..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-orange" style="width: 100%; padding: 20px; font-size: 18px;">
+                            <i class="fas fa-barcode"></i> Generate Tracking Number
+                        </button>
+                    </form>
+                    
+                    <div class="generated-code-container" id="generatedCodeContainer">
+                        <!-- Generated tracking code will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <h2><i class="fas fa-lock"></i> Admin Access</h2>
+            <div class="form-group">
+                <label for="adminUsername">Username</label>
+                <input type="text" id="adminUsername" class="form-control" 
+                       placeholder="Enter admin username">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" class="form-control" 
+                       placeholder="Enter admin password">
+            </div>
+            <button class="login-btn" id="adminLoginBtn">
+                <i class="fas fa-sign-in-alt"></i> Login to Admin Panel
+            </button>
+            <div class="login-message">
+                <p><i class="fas fa-shield-alt"></i> Secure admin access only</p>
+                <p style="margin-top: 10px; font-size: 12px; color: #999;">
+                    Contact system administrator for credentials
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Tracking Services</h3>
+                    <ul>
+                        <li><a href="#track" onclick="showPage('track')"><i class="fas fa-search"></i> Track Shipment</a></li>
+                        <li><a href="#"><i class="fas fa-bell"></i> Tracking Alerts</a></li>
+                        <li><a href="#"><i class="fas fa-mobile-alt"></i> Mobile Tracking</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Customer Support</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-phone"></i> Contact Us</a></li>
+                        <li><a href="#"><i class="fas fa-comments"></i> Live Chat</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Help Center</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Global Network</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-globe"></i> Our Services</a></li>
+                        <li><a href="#"><i class="fas fa-plane"></i> 670+ Aircraft</a></li>
+                        <li><a href="#"><i class="fas fa-truck"></i> 180,000+ Vehicles</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Legal & Privacy</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a></li>
+                        <li><a href="#"><i class="fas fa-user-shield"></i> Privacy Policy</a></li>
+                        <li><a href="#"><i class="fas fa-shield-alt"></i> Security</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 FEDEX Corporation. All rights reserved. FEDEX is a registered trademark of Federal Express Corporation.</p>
+                <p style="margin-top: 10px; font-size: 12px; color: #888;">
+                    <i class="fas fa-map-marked-alt"></i> Global shipping simulation for demonstration purposes
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // SECURITY: Admin credentials (in real app, this would be on server)
+        // Remove these from client-side code in production!
+        const ADMIN_CREDENTIALS = {
+            username: "admin",
+            password: "fedex2023" // CHANGE THIS IN PRODUCTION!
+        };
+
+        // Global Data - Real countries and major cities
+        const countries = [
+            "United States", "Canada", "United Kingdom", "Germany", "France", "Italy", "Spain", 
+            "Netherlands", "Belgium", "Switzerland", "Sweden", "Norway", "Denmark", "Finland",
+            "Japan", "China", "South Korea", "Australia", "New Zealand", "Singapore", "Malaysia",
+            "Thailand", "India", "United Arab Emirates", "Saudi Arabia", "Qatar", "Kuwait",
+            "Brazil", "Mexico", "Argentina", "Chile", "Colombia", "Peru", "South Africa",
+            "Nigeria", "Egypt", "Kenya", "Morocco", "Turkey", "Russia", "Ukraine", "Poland",
+            "Czech Republic", "Hungary", "Austria", "Portugal", "Greece", "Ireland", "Israel"
+        ];
+
+        // Major cities for each country
+        const citiesByCountry = {
+            "United States": ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose", "Miami", "Atlanta", "Boston", "Memphis", "San Francisco", "Seattle", "Denver", "Washington DC", "Las Vegas", "Detroit"],
+            "Canada": ["Toronto", "Vancouver", "Montreal", "Calgary", "Edmonton", "Ottawa", "Winnipeg", "Quebec City", "Hamilton", "Halifax"],
+            "United Kingdom": ["London", "Manchester", "Birmingham", "Liverpool", "Glasgow", "Edinburgh", "Bristol", "Leeds", "Sheffield", "Newcastle"],
+            "Germany": ["Berlin", "Hamburg", "Munich", "Cologne", "Frankfurt", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig"],
+            "France": ["Paris", "Marseille", "Lyon", "Toulouse", "Nice", "Nantes", "Strasbourg", "Montpellier", "Bordeaux", "Lille"],
+            "Japan": ["Tokyo", "Yokohama", "Osaka", "Nagoya", "Sapporo", "Fukuoka", "Kobe", "Kyoto", "Kawasaki", "Saitama"],
+            "China": ["Beijing", "Shanghai", "Guangzhou", "Shenzhen", "Chengdu", "Chongqing", "Wuhan", "Tianjin", "Nanjing", "Xi'an"],
+            "Australia": ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast", "Canberra", "Newcastle", "Wollongong", "Hobart"],
+            "Brazil": ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte", "Manaus", "Curitiba", "Recife", "Porto Alegre"],
+            "India": ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata", "Ahmedabad", "Pune", "Surat", "Jaipur"]
+        };
+
+        // City coordinates for map display
+        const cityCoordinates = {
+            'New York': { lat: 40.7128, lng: -74.0060 },
+            'Los Angeles': { lat: 34.0522, lng: -118.2437 },
+            'Chicago': { lat: 41.8781, lng: -87.6298 },
+            'Memphis': { lat: 35.1495, lng: -90.0490 },
+            'San Francisco': { lat: 37.7749, lng: -122.4194 },
+            'London': { lat: 51.5074, lng: -0.1278 },
+            'Paris': { lat: 48.8566, lng: 2.3522 },
+            'Berlin': { lat: 52.5200, lng: 13.4050 },
+            'Tokyo': { lat: 35.6762, lng: 139.6503 },
+            'Sydney': { lat: -33.8688, lng: 151.2093 },
+            'Toronto': { lat: 43.6532, lng: -79.3832 },
+            'Mumbai': { lat: 19.0760, lng: 72.8777 },
+            'Shanghai': { lat: 31.2304, lng: 121.4737 },
+            'Singapore': { lat: 1.3521, lng: 103.8198 },
+            'Dubai': { lat: 25.2048, lng: 55.2708 },
+            'São Paulo': { lat: -23.5505, lng: -46.6333 },
+            'Mexico City': { lat: 19.4326, lng: -99.1332 },
+            'Miami': { lat: 25.7617, lng: -80.1918 },
+            'Hong Kong': { lat: 22.3193, lng: 114.1694 },
+            'Amsterdam': { lat: 52.3676, lng: 4.9041 }
+        };
+
+        // Tracking database with demo packages
+        let trackingDatabase = {
+            'FED123456789': {
+                status: 'In Transit',
+                location: 'Memphis International Hub',
+                destination: 'London, UK',
+                origin: 'New York, USA',
+                currentCoords: cityCoordinates['Memphis'] || { lat: 35.0428, lng: -89.9767 },
+                originCoords: cityCoordinates['New York'] || { lat: 40.7128, lng: -74.0060 },
+                destCoords: cityCoordinates['London'] || { lat: 51.5074, lng: -0.1278 },
+                progress: 65,
+                estimatedDelivery: 'Monday, October 30, 2023 by 10:30 AM',
+                packageType: 'Express Delivery',
+                weight: '2.5 kg',
+                value: '$1,250',
+                sender: 'John Smith',
+                receiver: 'Emma Wilson',
+                journey: [
+                    { status: 'Label Created', location: 'New York', date: '2023-10-24 09:00', completed: true },
+                    { status: 'Picked Up', location: 'New York', date: '2023-10-24 14:30', completed: true },
+                    { status: 'Arrived at Origin Facility', location: 'New York Hub', date: '2023-10-24 18:15', completed: true },
+                    { status: 'Departed Facility', location: 'En Route to Memphis', date: '2023-10-25 02:30', completed: true },
+                    { status: 'Arrived at Hub', location: 'Memphis International', date: '2023-10-25 08:45', completed: true },
+                    { status: 'Processing', location: 'Memphis Hub', date: '2023-10-25 10:00', completed: false, current: true },
+                    { status: 'Scheduled for Departure', location: 'Memphis', date: '2023-10-25 20:00', completed: false },
+                    { status: 'In Transit', location: 'Over Atlantic Ocean', date: '2023-10-26', completed: false },
+                    { status: 'Arrived at Destination', location: 'London, UK', date: '2023-10-27', completed: false },
+                    { status: 'Out for Delivery', location: 'London', date: '2023-10-28', completed: false },
+                    { status: 'Delivered', location: 'London', date: '2023-10-30', completed: false }
+                ]
+            },
+            'FED987654321': {
+                status: 'Delivered',
+                location: 'Sydney, Australia',
+                destination: 'Sydney, Australia',
+                origin: 'Singapore',
+                currentCoords: cityCoordinates['Sydney'] || { lat: -33.8688, lng: 151.2093 },
+                originCoords: cityCoordinates['Singapore'] || { lat: 1.3521, lng: 103.8198 },
+                destCoords: cityCoordinates['Sydney'] || { lat: -33.8688, lng: 151.2093 },
+                progress: 100,
+                estimatedDelivery: 'Delivered on October 24, 2023 at 14:20',
+                packageType: 'Document',
+                weight: '0.5 kg',
+                value: '$50',
+                sender: 'TechGlobal Inc.',
+                receiver: 'James Wilson',
+                journey: [
+                    { status: 'Label Created', location: 'Singapore', date: '2023-10-22 11:30', completed: true },
+                    { status: 'Picked Up', location: 'Singapore', date: '2023-10-22 14:15', completed: true },
+                    { status: 'In Transit', location: 'Singapore Hub', date: '2023-10-22 18:00', completed: true },
+                    { status: 'Departed Origin', location: 'Singapore Airport', date: '2023-10-23 02:00', completed: true },
+                    { status: 'Arrived at Destination', location: 'Sydney, Australia', date: '2023-10-24 06:30', completed: true },
+                    { status: 'Customs Cleared', location: 'Sydney', date: '2023-10-24 09:15', completed: true },
+                    { status: 'Out for Delivery', location: 'Sydney', date: '2023-10-24 11:00', completed: true },
+                    { status: 'Delivered', location: 'Sydney Office', date: '2023-10-24 14:20', completed: true, current: true }
+                ]
+            }
+        };
+
+        // Application State
+        let adminLoggedIn = false;
+        let liveTrackingMap = null;
+        let packageMarker = null;
+        let routePolyline = null;
+        let liveTrackingInterval = null;
+
+        // DOM Elements
+        const trackingInput = document.getElementById('trackingInput');
+        const trackBtn = document.getElementById('trackBtn');
+        const trackingResult = document.getElementById('trackingResult');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginModal = document.getElementById('loginModal');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminUsernameInput = document.getElementById('adminUsername');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const adminNavLink = document.getElementById('adminNavLink');
+        const adminIndicator = document.getElementById('adminIndicator');
+        const adminGenerateForm = document.getElementById('adminGenerateForm');
+        const generatedCodeContainer = document.getElementById('generatedCodeContainer');
+
+        // Statistics Elements
+        const totalShipmentsEl = document.getElementById('totalShipments');
+        const activeShipmentsEl = document.getElementById('activeShipments');
+        const deliveredShipmentsEl = document.getElementById('deliveredShipments');
+        const countriesCoveredEl = document.getElementById('countriesCovered');
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCountries();
+            setupEventListeners();
+            updateStatistics();
+            
+            // Auto-track demo package
+            setTimeout(() => {
+                trackPackage('FED123456789');
+            }, 1000);
+            
+            // Clear any default credentials on page load
+            if (adminUsernameInput) adminUsernameInput.value = '';
+            if (adminPasswordInput) adminPasswordInput.value = '';
+        });
+
+        function initializeCountries() {
+            // Populate country selects for admin panel
+            const adminCountrySelects = ['adminOriginCountry', 'adminDestCountry'];
+            
+            adminCountrySelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    select.innerHTML = '<option value="">Select Country</option>';
+                    countries.sort().forEach(country => {
+                        const option = document.createElement('option');
+                        option.value = country;
+                        option.textContent = country;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        function loadAdminCities(type) {
+            const countrySelect = document.getElementById(`admin${type}Country`);
+            const citySelect = document.getElementById(`admin${type}City`);
+            
+            if (!countrySelect || !citySelect) return;
+            
+            const country = countrySelect.value;
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            citySelect.disabled = !country;
+            
+            if (country && citiesByCountry[country]) {
+                citiesByCountry[country].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+                citySelect.disabled = false;
+            } else if (country) {
+                // For countries not in the predefined list, add a custom option
+                const option = document.createElement('option');
+                option.value = 'Other';
+                option.textContent = 'Other (Enter manually)';
+                citySelect.appendChild(option);
+                citySelect.disabled = false;
+            }
+        }
+
+        function setupEventListeners() {
+            // Track package
+            trackBtn.addEventListener('click', () => trackPackage(trackingInput.value));
+            trackingInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') trackPackage(trackingInput.value);
+            });
+            
+            // Login/Logout
+            loginBtn.addEventListener('click', () => {
+                loginModal.classList.add('active');
+                if (adminUsernameInput) adminUsernameInput.focus();
+            });
+            
+            adminLoginBtn.addEventListener('click', adminLogin);
+            if (logoutBtn) logoutBtn.addEventListener('click', adminLogout);
+            
+            // Close modal when clicking outside
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.remove('active');
+                    // Clear password field when closing modal
+                    if (adminPasswordInput) adminPasswordInput.value = '';
+                }
+            });
+            
+            // Close modal on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && loginModal.classList.contains('active')) {
+                    loginModal.classList.remove('active');
+                    if (adminPasswordInput) adminPasswordInput.value = '';
+                }
+            });
+            
+            // Admin form
+            if (adminGenerateForm) {
+                adminGenerateForm.addEventListener('submit', generateTrackingCode);
+            }
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page if authorized
+            if (pageId === 'admin' && !adminLoggedIn) {
+                showNotification('Admin access required', 'error');
+                showPage('home');
+                return;
+            }
+            
+            const pageElement = document.getElementById(pageId + '-page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+            }
+            
+            // Update active navigation
+            document.querySelectorAll('.main-nav a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + pageId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Update page title
+            const pageTitles = {
+                'home': 'Home - FEDEX',
+                'track': 'Track Package - FEDEX',
+                'admin': 'Admin Panel - FEDEX'
+            };
+            document.title = pageTitles[pageId] || 'FEDEX - Worldwide Delivery Solutions';
+        }
+
+        // Admin Authentication
+        function adminLogin() {
+            const username = adminUsernameInput ? adminUsernameInput.value.trim() : '';
+            const password = adminPasswordInput ? adminPasswordInput.value : '';
+            
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                adminLoggedIn = true;
+                loginModal.classList.remove('active');
+                
+                // Show admin navigation
+                if (adminNavLink) adminNavLink.style.display = 'block';
+                if (adminIndicator) adminIndicator.classList.add('active');
+                loginBtn.style.display = 'none';
+                
+                // Clear password field for security
+                if (adminPasswordInput) adminPasswordInput.value = '';
+                
+                showNotification('Admin login successful!', 'success');
+                
+                // Show admin panel
+                showPage('admin');
+            } else {
+                showNotification('Invalid credentials. Access denied.', 'error');
+                // Clear password field on failed login
+                if (adminPasswordInput) adminPasswordInput.value = '';
+                
+                // Add shake animation to login form
+                if (adminUsernameInput) {
+                    adminUsernameInput.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        adminUsernameInput.style.animation = '';
+                    }, 500);
+                }
+                if (adminPasswordInput) {
+                    adminPasswordInput.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        adminPasswordInput.style.animation = '';
+                    }, 500);
+                }
+            }
+        }
+
+        function adminLogout() {
+            adminLoggedIn = false;
+            
+            // Hide admin navigation
+            if (adminNavLink) adminNavLink.style.display = 'none';
+            if (adminIndicator) adminIndicator.classList.remove('active');
+            loginBtn.style.display = 'inline-flex';
+            
+            showNotification('Logged out successfully', 'success');
+            
+            // Go to home page
+            showPage('home');
+        }
+
+        // Track Package Function
+        function trackPackage(trackingNumber) {
+            trackingNumber = trackingNumber.trim().toUpperCase();
+            
+            if (!trackingNumber) {
+                showNotification('Please enter a tracking number', 'error');
+                return;
+            }
+            
+            if (!trackingDatabase[trackingNumber]) {
+                trackingResult.innerHTML = `
+                    <div class="tracking-status">
+                        <div class="status-icon" style="background: var(--fedex-red);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="status-details">
+                            <h3>Tracking Number Not Found</h3>
+                            <p>Please check the number and try again</p>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <p style="color: #666; margin-bottom: 15px;">Try these demo tracking numbers:</p>
+                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="trackPackage('FED123456789')">
+                                FED123456789 (In Transit)
+                            </button>
+                            <button class="btn btn-primary" onclick="trackPackage('FED987654321')">
+                                FED987654321 (Delivered)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                trackingResult.classList.add('active');
+                return;
+            }
+            
+            const shipment = trackingDatabase[trackingNumber];
+            displayTrackingResult(shipment, trackingNumber);
+            
+            // Initialize map with a small delay to ensure DOM is ready
+            setTimeout(() => {
+                initLiveTrackingMap(shipment, trackingNumber);
+            }, 100);
+            
+            if (shipment.status !== 'Delivered') {
+                startLiveTracking(shipment);
+            }
+            
+            // Scroll to result
+            trackingResult.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayTrackingResult(shipment, trackingNumber) {
+            const statusColors = {
+                'Label Created': 'var(--fedex-blue)',
+                'Picked Up': 'var(--fedex-blue)',
+                'Processing': 'var(--fedex-blue)',
+                'In Transit': 'var(--fedex-orange)',
+                'Out for Delivery': 'var(--fedex-orange)',
+                'Delivered': 'var(--fedex-green)'
+            };
+            
+            const statusColor = statusColors[shipment.status] || 'var(--fedex-blue)';
+            
+            // Create journey timeline HTML
+            let journeyHTML = '';
+            shipment.journey.forEach((step, index) => {
+                let markerClass = 'pending';
+                if (step.completed) markerClass = 'completed';
+                if (step.current) markerClass = 'active';
+                
+                journeyHTML += `
+                    <div class="timeline-step">
+                        <div class="step-marker ${markerClass}">
+                            <i class="fas fa-${getStepIcon(step.status)}"></i>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-title">${step.status}</div>
+                            <div class="step-time">${step.date}</div>
+                            <div class="step-location">
+                                <i class="fas fa-map-marker-alt"></i> ${step.location}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            trackingResult.innerHTML = `
+                <div class="tracking-header">
+                    <div class="tracking-status">
+                        <div class="status-icon" style="background: ${statusColor};">
+                            <i class="fas fa-${getStatusIcon(shipment.status)}"></i>
+                        </div>
+                        <div class="status-details">
+                            <h3>Package ${shipment.status}</h3>
+                            <p>Tracking Number: <strong>${trackingNumber}</strong></p>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="shareTracking('${trackingNumber}')">
+                            <i class="fas fa-share-alt"></i> Share Tracking
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="package-details">
+                    <h4 style="margin-bottom: 20px; color: var(--fedex-purple);">
+                        <i class="fas fa-info-circle"></i> Shipment Details
+                    </h4>
+                    <div class="details-grid">
+                        <div class="detail-card">
+                            <div class="detail-label">Route</div>
+                            <div class="detail-value">${shipment.origin} → ${shipment.destination}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Current Location</div>
+                            <div class="detail-value">${shipment.location}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Estimated Delivery</div>
+                            <div class="detail-value">${shipment.estimatedDelivery}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Progress</div>
+                            <div class="detail-value">${shipment.progress}% Complete</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Sender: <strong>${shipment.sender}</strong></span>
+                            <span>Receiver: <strong>${shipment.receiver}</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; color: #666;">
+                            <span>Type: ${shipment.packageType}</span>
+                            <span>Weight: ${shipment.weight}</span>
+                            <span>Value: ${shipment.value}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="live-tracking-container">
+                    <div class="map-header">
+                        <h4><i class="fas fa-satellite"></i> Live Package Location</h4>
+                        <div class="map-controls">
+                            <button class="map-control-btn" onclick="zoomInMap()" title="Zoom In">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button class="map-control-btn" onclick="zoomOutMap()" title="Zoom Out">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <button class="map-control-btn" onclick="centerOnPackage()" title="Center on Package">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="liveTrackingMap"></div>
+                </div>
+                
+                <div class="journey-timeline">
+                    <div class="timeline-track"></div>
+                    <h4 style="margin-bottom: 30px; color: var(--fedex-purple);">
+                        <i class="fas fa-route"></i> Package Journey Timeline
+                    </h4>
+                    ${journeyHTML}
+                </div>
+            `;
+            
+            trackingResult.classList.add('active');
+        }
+
+        function initLiveTrackingMap(shipment, trackingNumber) {
+            // Clear existing map and interval
+            if (liveTrackingMap) {
+                liveTrackingMap.remove();
+                liveTrackingMap = null;
+            }
+            
+            if (liveTrackingInterval) {
+                clearInterval(liveTrackingInterval);
+            }
+            
+            // Check if map container exists
+            const mapContainer = document.getElementById('liveTrackingMap');
+            if (!mapContainer) {
+                console.error('Map container not found');
+                return;
+            }
+            
+            // Initialize map with error handling
+            try {
+                liveTrackingMap = L.map('liveTrackingMap').setView([
+                    shipment.currentCoords.lat, 
+                    shipment.currentCoords.lng
+                ], shipment.status === 'In Transit' ? 4 : 10);
+                
+                // Add tile layer
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                    maxZoom: 19
+                }).addTo(liveTrackingMap);
+                
+                // Add origin marker
+                const originIcon = L.divIcon({
+                    html: '<div style="background: var(--fedex-purple); width: 40px; height: 40px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 0 20px rgba(0,0,0,0.3);">O</div>',
+                    iconSize: [40, 40]
+                });
+                
+                L.marker([shipment.originCoords.lat, shipment.originCoords.lng], {
+                    icon: originIcon
+                }).addTo(liveTrackingMap).bindPopup(`
+                    <strong>Origin:</strong> ${shipment.origin}<br>
+                    <strong>Sender:</strong> ${shipment.sender}
+                `);
+                
+                // Add destination marker
+                const destIcon = L.divIcon({
+                    html: '<div style="background: var(--fedex-green); width: 40px; height: 40px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 0 20px rgba(0,0,0,0.3);">D</div>',
+                    iconSize: [40, 40]
+                });
+                
+                L.marker([shipment.destCoords.lat, shipment.destCoords.lng], {
+                    icon: destIcon
+                }).addTo(liveTrackingMap).bindPopup(`
+                    <strong>Destination:</strong> ${shipment.destination}<br>
+                    <strong>Receiver:</strong> ${shipment.receiver}
+                `);
+                
+                // Add animated package marker
+                const packageIcon = L.divIcon({
+                    html: '<div class="animated-package"><i class="fas fa-box" style="color: var(--fedex-orange); font-size: 32px; text-shadow: 0 0 10px rgba(0,0,0,0.3);"></i></div>',
+                    iconSize: [40, 40],
+                    className: 'package-marker'
+                });
+                
+                packageMarker = L.marker([shipment.currentCoords.lat, shipment.currentCoords.lng], {
+                    icon: packageIcon
+                }).addTo(liveTrackingMap).bindPopup(`
+                    <strong>Current Location:</strong> ${shipment.location}<br>
+                    <strong>Status:</strong> ${shipment.status}<br>
+                    <strong>Tracking:</strong> ${trackingNumber}
+                `);
+                
+                // Add route line
+                routePolyline = L.polyline([
+                    [shipment.originCoords.lat, shipment.originCoords.lng],
+                    [shipment.currentCoords.lat, shipment.currentCoords.lng],
+                    [shipment.destCoords.lat, shipment.destCoords.lng]
+                ], {
+                    color: 'var(--fedex-purple)',
+                    weight: 4,
+                    opacity: 0.7,
+                    dashArray: '10, 10'
+                }).addTo(liveTrackingMap);
+                
+                // Fit bounds to show all points
+                const bounds = L.latLngBounds([
+                    [shipment.originCoords.lat, shipment.originCoords.lng],
+                    [shipment.destCoords.lat, shipment.destCoords.lng]
+                ]);
+                liveTrackingMap.fitBounds(bounds, { padding: [100, 100] });
+                
+                // Open package popup
+                setTimeout(() => {
+                    if (packageMarker) packageMarker.openPopup();
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error initializing map:', error);
+                document.getElementById('liveTrackingMap').innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; color: #666;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-map-marked-alt" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Map Loading Error</h3>
+                            <p>Unable to load map. Please try refreshing the page.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function startLiveTracking(shipment) {
+            // Clear existing interval
+            if (liveTrackingInterval) {
+                clearInterval(liveTrackingInterval);
+            }
+            
+            // Only simulate live movement for packages not delivered
+            if (shipment.status !== 'Delivered') {
+                liveTrackingInterval = setInterval(() => {
+                    if (shipment.progress < 100) {
+                        // Move package toward destination
+                        const latStep = (shipment.destCoords.lat - shipment.currentCoords.lat) / 100;
+                        const lngStep = (shipment.destCoords.lng - shipment.currentCoords.lng) / 100;
+                        
+                        shipment.currentCoords.lat += latStep;
+                        shipment.currentCoords.lng += lngStep;
+                        shipment.progress += 1;
+                        
+                        // Update marker position
+                        if (packageMarker && liveTrackingMap) {
+                            packageMarker.setLatLng([shipment.currentCoords.lat, shipment.currentCoords.lng]);
+                            
+                            // Update route
+                            if (routePolyline) {
+                                routePolyline.setLatLngs([
+                                    [shipment.originCoords.lat, shipment.originCoords.lng],
+                                    [shipment.currentCoords.lat, shipment.currentCoords.lng],
+                                    [shipment.destCoords.lat, shipment.destCoords.lng]
+                                ]);
+                            }
+                        }
+                        
+                        // Update progress display
+                        const progressElements = document.querySelectorAll('.detail-value');
+                        if (progressElements[3]) {
+                            progressElements[3].textContent = `${Math.min(shipment.progress, 100)}% Complete`;
+                        }
+                        
+                        // Update status at certain progress points
+                        if (shipment.progress >= 80 && shipment.status === 'In Transit') {
+                            shipment.status = 'Out for Delivery';
+                            shipment.location = 'On delivery vehicle - ' + shipment.destination.split(',')[0];
+                            updateStatusDisplay(shipment);
+                        } else if (shipment.progress >= 100) {
+                            shipment.status = 'Delivered';
+                            shipment.location = 'Delivered - ' + shipment.destination.split(',')[0];
+                            shipment.progress = 100;
+                            if (liveTrackingInterval) {
+                                clearInterval(liveTrackingInterval);
+                            }
+                            updateStatusDisplay(shipment);
+                        }
+                    }
+                }, 2000);
+            }
+        }
+
+        function updateStatusDisplay(shipment) {
+            const statusIcon = document.querySelector('.status-icon');
+            const statusTitle = document.querySelector('.status-details h3');
+            const statusColor = shipment.status === 'Delivered' ? 'var(--fedex-green)' : 
+                              shipment.status === 'Out for Delivery' ? 'var(--fedex-orange)' : 'var(--fedex-blue)';
+            
+            const statusIconClass = shipment.status === 'Delivered' ? 'fa-check-circle' : 
+                                  shipment.status === 'Out for Delivery' ? 'fa-truck' : 'fa-shipping-fast';
+            
+            if (statusIcon) {
+                statusIcon.style.background = statusColor;
+                statusIcon.innerHTML = `<i class="fas ${statusIconClass}"></i>`;
+            }
+            
+            if (statusTitle) {
+                statusTitle.textContent = `Package ${shipment.status}`;
+            }
+            
+            // Update location in details
+            const detailElements = document.querySelectorAll('.detail-value');
+            if (detailElements[1]) {
+                detailElements[1].textContent = shipment.location;
+            }
+        }
+
+        function generateTrackingCode(e) {
+            e.preventDefault();
+            
+            if (!adminLoggedIn) {
+                showNotification('Admin access required to generate tracking codes', 'error');
+                return;
+            }
+            
+            // Get form values
+            const senderName = document.getElementById('adminSenderName').value;
+            const senderEmail = document.getElementById('adminSenderEmail').value;
+            const receiverName = document.getElementById('adminReceiverName').value;
+            const receiverEmail = document.getElementById('adminReceiverEmail').value;
+            const originCity = document.getElementById('adminOriginCity').value;
+            const destCity = document.getElementById('adminDestCity').value;
+            const originCountry = document.getElementById('adminOriginCountry').value;
+            const destCountry = document.getElementById('adminDestCountry').value;
+            const packageType = document.getElementById('adminPackageType').value;
+            const weight = document.getElementById('adminPackageWeight').value;
+            const packageValue = document.getElementById('adminPackageValue').value;
+            const deliverySpeed = document.getElementById('adminDeliverySpeed').value;
+            
+            // Validate inputs
+            if (!originCity || !destCity || originCity === 'Select City' || destCity === 'Select City') {
+                showNotification('Please select valid cities', 'error');
+                return;
+            }
+            
+            // Generate tracking number
+            const trackingNumber = 'FED' + 
+                Math.floor(100000000 + Math.random() * 900000000).toString().substring(0, 9);
+            
+            // Calculate delivery date based on speed
+            const deliveryDays = {
+                'standard': 7,
+                'express': 5,
+                'priority': 3,
+                'sameDay': 1
+            };
+            
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + deliveryDays[deliverySpeed]);
+            const formattedDate = deliveryDate.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Get coordinates from database or use defaults
+            const originCoords = cityCoordinates[originCity] || getRandomCoords();
+            const destCoords = cityCoordinates[destCity] || getRandomCoords();
+            const currentCoords = { ...originCoords }; // Start at origin
+            
+            // Create journey timeline
+            const journey = [
+                { status: 'Label Created', location: `${originCity}, ${originCountry}`, date: 'Today', completed: true, current: true },
+                { status: 'Scheduled for Pickup', location: `${originCity}, ${originCountry}`, date: 'Tomorrow', completed: false },
+                { status: 'Processing', location: `${originCity} Hub`, date: 'Day 2', completed: false },
+                { status: 'In Transit', location: 'En Route', date: 'Day 3-4', completed: false },
+                { status: 'Customs Clearance', location: `${destCity}, ${destCountry}`, date: 'Day 5', completed: false },
+                { status: 'Out for Delivery', location: `${destCity}, ${destCountry}`, date: 'Day 6', completed: false },
+                { status: 'Delivered', location: `${destCity}, ${destCountry}`, date: formattedDate, completed: false }
+            ];
+            
+            // Add to database
+            trackingDatabase[trackingNumber] = {
+                status: 'Label Created',
+                location: `${originCity} Facility`,
+                destination: `${destCity}, ${destCountry}`,
+                origin: `${originCity}, ${originCountry}`,
+                currentCoords: currentCoords,
+                originCoords: originCoords,
+                destCoords: destCoords,
+                progress: 10,
+                estimatedDelivery: `${formattedDate} by 17:00`,
+                packageType: packageType,
+                weight: weight + ' kg',
+                value: '$' + (packageValue || '0'),
+                sender: senderName,
+                receiver: receiverName,
+                journey: journey
+            };
+            
+            // Display generated code
+            displayGeneratedCode(trackingNumber, originCity, destCity, formattedDate);
+            
+            // Update statistics
+            updateStatistics();
+            
+            // Show success notification
+            showNotification(`Tracking code ${trackingNumber} generated successfully!`, 'success');
+            
+            // Auto-fill tracking input
+            trackingInput.value = trackingNumber;
+            
+            // Reset form
+            adminGenerateForm.reset();
+            document.getElementById('adminOriginCity').disabled = true;
+            document.getElementById('adminDestCity').disabled = true;
+        }
+
+        function displayGeneratedCode(trackingNumber, origin, destination, deliveryDate) {
+            const container = generatedCodeContainer;
+            
+            container.innerHTML = `
+                <div class="tracking-code-display">
+                    <h3><i class="fas fa-check-circle"></i> Tracking Code Generated Successfully!</h3>
+                    <p style="opacity: 0.9; margin-bottom: 20px;">Your shipment has been registered and is ready for processing.</p>
+                    <div class="tracking-number">${trackingNumber}</div>
+                    <div class="code-actions">
+                        <button class="btn btn-primary" onclick="copyToClipboard('${trackingNumber}')">
+                            <i class="fas fa-copy"></i> Copy Code
+                        </button>
+                        <button class="btn btn-orange" onclick="trackPackage('${trackingNumber}'); showPage('track');">
+                            <i class="fas fa-search"></i> Track This Shipment
+                        </button>
+                        <button class="btn btn-secondary" onclick="printTrackingInfo('${trackingNumber}')">
+                            <i class="fas fa-print"></i> Print Label
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="package-details">
+                    <h4 style="margin-bottom: 20px; color: var(--fedex-purple);">
+                        <i class="fas fa-info-circle"></i> Shipment Information
+                    </h4>
+                    <div class="details-grid">
+                        <div class="detail-card">
+                            <div class="detail-label">Route</div>
+                            <div class="detail-value">${origin} → ${destination}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Estimated Delivery</div>
+                            <div class="detail-value">${deliveryDate}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value" style="color: var(--fedex-blue);">Label Created</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Next Step</div>
+                            <div class="detail-value">Schedule Pickup</div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                        <p><i class="fas fa-info-circle" style="color: var(--fedex-blue);"></i>
+                        The tracking number has been sent to both sender and receiver emails. 
+                        You can now track this shipment using the tracking number above.</p>
+                    </div>
+                </div>
+            `;
+            
+            container.classList.add('active');
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Helper Functions
+        function getStepIcon(status) {
+            const icons = {
+                'Label Created': 'file-alt',
+                'Picked Up': 'truck-pickup',
+                'Processing': 'cog',
+                'In Transit': 'plane',
+                'Out for Delivery': 'truck',
+                'Delivered': 'box-open',
+                'Customs Clearance': 'passport',
+                'Scheduled for Pickup': 'calendar-check',
+                'Arrived at Hub': 'warehouse',
+                'Departed Facility': 'arrow-right',
+                'Customs Cleared': 'check-circle'
+            };
+            return icons[status] || 'circle';
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'Label Created': 'barcode',
+                'Picked Up': 'shopping-bag',
+                'Processing': 'cog',
+                'In Transit': 'plane',
+                'Out for Delivery': 'truck',
+                'Delivered': 'check-circle'
+            };
+            return icons[status] || 'info-circle';
+        }
+
+        function getRandomCoords() {
+            // Generate random coordinates (for demo purposes)
+            const lat = 20 + Math.random() * 40; // Between 20 and 60
+            const lng = -120 + Math.random() * 80; // Between -120 and -40
+            return { lat, lng };
+        }
+
+        function updateStatistics() {
+            const total = Object.keys(trackingDatabase).length;
+            const active = Object.values(trackingDatabase).filter(s => s.status !== 'Delivered').length;
+            const delivered = Object.values(trackingDatabase).filter(s => s.status === 'Delivered').length;
+            const countries = new Set();
+            
+            Object.values(trackingDatabase).forEach(shipment => {
+                countries.add(shipment.origin.split(',').pop().trim());
+                countries.add(shipment.destination.split(',').pop().trim());
+            });
+            
+            if (totalShipmentsEl) totalShipmentsEl.textContent = total;
+            if (activeShipmentsEl) activeShipmentsEl.textContent = active;
+            if (deliveredShipmentsEl) deliveredShipmentsEl.textContent = delivered;
+            if (countriesCoveredEl) countriesCoveredEl.textContent = countries.size;
+        }
+
+        // Map Controls
+        function zoomInMap() {
+            if (liveTrackingMap) liveTrackingMap.zoomIn();
+        }
+
+        function zoomOutMap() {
+            if (liveTrackingMap) liveTrackingMap.zoomOut();
+        }
+
+        function centerOnPackage() {
+            if (liveTrackingMap && packageMarker) {
+                liveTrackingMap.setView(packageMarker.getLatLng(), 10);
+            }
+        }
+
+        // Utility Functions
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Tracking number copied to clipboard!', 'success');
+            }).catch(err => {
+                console.error('Copy failed:', err);
+                showNotification('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        function shareTracking(trackingNumber) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'FEDEX Tracking',
+                    text: `Track my FEDEX package: ${trackingNumber}`,
+                    url: window.location.href
+                });
+            } else {
+                copyToClipboard(`Track my FEDEX package: ${trackingNumber}\nVisit: ${window.location.href}`);
+            }
+        }
+
+        function printTrackingInfo(trackingNumber) {
+            const shipment = trackingDatabase[trackingNumber];
+            if (!shipment) return;
+            
+            const printContent = `
+                <html>
+                <head>
+                    <title>FEDEX Shipping Label - ${trackingNumber}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .label { border: 2px solid #000; padding: 20px; max-width: 400px; margin: 0 auto; }
+                        .header { text-align: center; margin-bottom: 20px; }
+                        .tracking-number { font-size: 24px; font-weight: bold; text-align: center; margin: 15px 0; }
+                        .route { text-align: center; font-size: 18px; margin: 15px 0; }
+                        .details { margin-top: 20px; }
+                        .detail-row { display: flex; justify-content: space-between; margin: 5px 0; }
+                    </style>
+                </head>
+                <body>
+                    <div class="label">
+                        <div class="header">
+                            <h2>FEDEX EXPRESS</h2>
+                            <h3>SHIPPING LABEL</h3>
+                        </div>
+                        <div class="tracking-number">${trackingNumber}</div>
+                        <div class="route">${shipment.origin} → ${shipment.destination}</div>
+                        <div class="details">
+                            <div class="detail-row"><strong>Sender:</strong> ${shipment.sender}</div>
+                            <div class="detail-row"><strong>Receiver:</strong> ${shipment.receiver}</div>
+                            <div class="detail-row"><strong>Weight:</strong> ${shipment.weight}</div>
+                            <div class="detail-row"><strong>Type:</strong> ${shipment.packageType}</div>
+                            <div class="detail-row"><strong>Status:</strong> ${shipment.status}</div>
+                            <div class="detail-row"><strong>Est. Delivery:</strong> ${shipment.estimatedDelivery}</div>
+                        </div>
+                        <div style="margin-top: 30px; text-align: center;">
+                            <small>Generated: ${new Date().toLocaleString()}</small><br>
+                            <small>Track at: ${window.location.href}</small>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Add shake animation for login errors
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+            
+            .animated-package {
+                animation: movePackage 3s infinite ease-in-out;
+            }
+            
+            @keyframes movePackage {
+                0% { transform: translate(0, 0) rotate(0deg); }
+                25% { transform: translate(3px, -3px) rotate(5deg); }
+                50% { transform: translate(0, -5px) rotate(0deg); }
+                75% { transform: translate(-3px, -3px) rotate(-5deg); }
+                100% { transform: translate(0, 0) rotate(0deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
